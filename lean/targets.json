@@ -24,6 +24,30 @@
           "value": "对段速率依次上升的会话，按段数确定固定阈值规则的最优加性损失，并同时给出统一上界与逼近该界的会话。"
         }
       },
+      "review": {
+        "boundary_cases": "The first rate may be zero, runs can have a single increment, and the threshold resets at equality. The first threshold call costs zero and the final call is billed with the ordinary test and no subsequent charge.",
+        "correspondence": {
+          "conclusion": "The candidate least additive coefficient is the run count. The target requires both a uniform upper bound for every comparator and a strict witness above the coefficient reduced by each positive real tolerance.",
+          "correspondence": "The action list at each horizon is in bijection with the first Boolean and the equal-length list of later actions. The folds give the source costs on that horizon. Minimizing over the finite comparator set gives the same sharp bound as the two comparator clauses.",
+          "definitions": "Definitions Two through Five specify nonnegative schedule-independent increments, maximal constant runs, binary reset actions, full incoming-history cost, hindsight optimality and the fixed threshold policy.",
+          "hypotheses": "The price is an arbitrary positive real. The natural run count is at least three. Sessions have exactly that many maximal runs of nondecreasing real increments, with a strict increase at each run boundary.",
+          "reviewer": "site-review-TzlgKkuMpJVn2JNcYkKpyu76CGAE5naVUlOHgIK7fJI",
+          "scope": "Repeated increases means that every run boundary is an increase and that at least two boundaries occur. This is the second of four separate questions on page fifteen. The value equal to the run count is the candidate in the frozen registration.",
+          "source_statement": "Vasco Schiavo's first arXiv version, Section Five subsection B, page fifteen, asks for the sharp additive bound for the threshold rule under repeated increases, where Lemma Seventeen no longer directly applies."
+        },
+        "dependencies": "The target imports Mathlib for finite lists, real arithmetic and classical decisions. The Lean proposition defines both costs locally. The source analysis of constant rates and one increase supplies the mathematical context for the open question.",
+        "domains": "Increment lists are finite and nonempty, rates and prices are real, the run count is natural, and a comparator uses a Boolean action at each call on the same horizon.",
+        "evidence": {
+          "audit_sha256": "b9c67fd6d87761a97feeb4574588cedcc66b739cc74b4f7066ecb0fbaffa558f",
+          "owner_pull_request": 1,
+          "proposal_sha256": "b496987e6cc847bf08cab2b527842c3c0bf3fc0ec7c584e6778ac8570824beed"
+        },
+        "nonvacuity": "For any allowed run count the list of successive integers beginning at zero has exactly that many runs. Every finite session admits the all-rent schedule and a minimum-cost schedule. The second conjunct additionally demands witnesses realizing arbitrarily close loss.",
+        "preparer": "site-publication-6d0c6a9c9b0dd3daf06f55c09f23da4528581129",
+        "reviewer": "site-review-TzlgKkuMpJVn2JNcYkKpyu76CGAE5naVUlOHgIK7fJI",
+        "source_sha256": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603",
+        "target_digest": "1ede4eb91852d8c7584a20c17f4a6c39e7087d24b179ec827b5c686635cc7cac"
+      },
       "source": {
         "authors": [
           "Vasco Schiavo"
@@ -34,7 +58,7 @@
         "revision": "6d0c6a9c9b0dd3daf06f55c09f23da4528581129",
         "sha256": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "1ede4eb91852d8c7584a20c17f4a6c39e7087d24b179ec827b5c686635cc7cac"
     }
   }
