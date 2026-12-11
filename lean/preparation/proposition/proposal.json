@@ -1,0 +1,105 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A session $S$ of horizon $T\\ge 2$ has schedule-independent real increments $a_1,\\ldots,a_{T-1}\\ge 0$. A run is a maximal contiguous block of equal increments. The increment sequence here is weakly increasing, so its $P$ runs are separated by exactly $P-1$ strict increases.",
+      "id": "session-domain",
+      "lean_fragment": "    let isSession := fun (P : ℕ) (xs : List ℝ) =>\n      let adjacent := xs.zip xs.tail\n      xs ≠ [] ∧\n        (∀ increment ∈ xs, 0 ≤ increment) ∧\n        (∀ pair ∈ adjacent, pair.1 ≤ pair.2) ∧\n        1 + (adjacent.filter (fun pair => decide (pair.1 < pair.2))).length = P",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A schedule $r=(r_1,\\ldots,r_T)\\in\\{0,1\\}^T$ resets on call $t$ when $r_t=1$. The incoming history and total cost are\n$$\nh_1=0,\\qquad h_{t+1}=(1-r_t)h_t+a_t\\quad (1\\le t<T),\\qquad\nC_r(S)=\\sum_{t=1}^T(h_t+r_tK).\n$$\nEach call pays its full incoming history, including reset calls and the final call. No reset is required after the final call.",
+      "id": "comparator-cost",
+      "lean_fragment": "    let comparatorCost := fun (K : ℝ) (xs : List ℝ) (first : Bool) (rs : List Bool) =>\n      let result := (xs.zip rs).foldl\n        (fun (state : ℝ × ℝ) (step : ℝ × Bool) =>\n          let rent := state.1 + step.1\n          let total := state.2 + rent\n          if step.2 then (0, total + K) else (rent, total))\n        (0, if first then K else 0)\n      result.2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The threshold rule sees only the increments preceding its current call. Start with $\\mathrm{acc}_1=0$. On call $t$ its own incoming history $h_t$ determines the action by\n$$\n(r_t,\\mathrm{acc}_{t+1})=\n\\begin{cases}\n(1,0) & \\text{if }\\mathrm{acc}_t+h_t\\ge K,\\\\\n(0,\\mathrm{acc}_t+h_t) & \\text{if }\\mathrm{acc}_t+h_t<K.\n\\end{cases}\n$$\nThe rule uses the same test on the final call. A comparator may choose its whole schedule with hindsight.",
+      "id": "threshold-rule",
+      "lean_fragment": "    let thresholdCost := fun (K : ℝ) (xs : List ℝ) =>\n      let result := xs.foldl\n        (fun (state : ℝ × ℝ × ℝ) (increment : ℝ) =>\n          let rent := state.1 + increment\n          let test := state.2.1 + rent\n          let total := state.2.2 + rent\n          if K ≤ test then (0, 0, total + K) else (rent, test, total))\n        (0, 0, 0)\n      result.2.2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The registered answer is $B_P=P$. For every $K>0$ and $P\\ge 3$, prove that every such session and every comparator schedule $r$ satisfy\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)\\le PK,\n$$",
+      "id": "uniform-upper-bound",
+      "lean_fragment": "    let loss := fun (K : ℝ) (xs : List ℝ) (first : Bool) (rs : List Bool) =>\n      thresholdCost K xs - comparatorCost K xs first rs\n    ∀ K : ℝ, 0 < K → ∀ P : ℕ, 3 ≤ P →\n      (∀ (xs : List ℝ) (first : Bool) (rs : List Bool),\n        isSession P xs → rs.length = xs.length →\n        loss K xs first rs ≤ (P : ℝ) * K) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and that for every real $\\eta>0$ there is a session with exactly $P$ runs of strictly increasing rates and a comparator schedule $r$ with\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)>(P-\\eta)K.\n$$",
+      "id": "sharpness-witness",
+      "lean_fragment": "      (∀ η : ℝ, 0 < η → ∃ (xs : List ℝ) (first : Bool) (rs : List Bool),\n        isSession P xs ∧ rs.length = xs.length ∧\n        ((P : ℝ) - η) * K < loss K xs first rs)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix a real reset price $K>0$ and an integer $P\\ge 3$. Consider all finite sessions with exactly $P$ runs whose rates increase strictly from one run to the next, allowing the first rate to be zero. What is the least coefficient $B_P$ for which the threshold schedule $r^{\\mathrm{thr}}$ always satisfies\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_{r^\\star}(S)\\le B_PK,\n$$\nwhere $r^\\star$ minimizes cost with hindsight?\n\nThe registered answer is $B_P=P$. For every $K>0$ and $P\\ge 3$, prove that every such session and every comparator schedule $r$ satisfy\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)\\le PK,\n$$\nand that for every real $\\eta>0$ there is a session with exactly $P$ runs of strictly increasing rates and a comparator schedule $r$ with\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)>(P-\\eta)K.\n$$\nSince the set of schedules on a fixed session is finite, these two clauses give the upper bound and sharpness against the hindsight optimum.",
+      "id": "least-coefficient",
+      "lean_fragment": "    let loss := fun (K : ℝ) (xs : List ℝ) (first : Bool) (rs : List Bool) =>\n      thresholdCost K xs - comparatorCost K xs first rs\n    ∀ K : ℝ, 0 < K → ∀ P : ℕ, 3 ≤ P →\n      (∀ (xs : List ℝ) (first : Bool) (rs : List Bool),\n        isSession P xs → rs.length = xs.length →\n        loss K xs first rs ≤ (P : ℝ) * K) ∧\n      (∀ η : ℝ, 0 < η → ∃ (xs : List ℝ) (first : Bool) (rs : List Bool),\n        isSession P xs ∧ rs.length = xs.length ∧\n        ((P : ℝ) - η) * K < loss K xs first rs)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6d0c6a9c9b0dd3daf06f55c09f23da4528581129",
+  "reading": {
+    "en": {
+      "contribution": "The registered proposition fixes the candidate least coefficient to the number of runs. It asks for an upper bound against every comparator and for sessions whose loss comes arbitrarily close to that bound at every positive reset price and every run count of at least three.",
+      "credit": "Vasco Schiavo posed the second open question in the first version of his preprint. His Proposition Six analyzes constant rates, Lemma Seventeen treats one increase within a threshold cycle, and Theorem Eighteen gives the single-increase guarantee.",
+      "motivation": "Schiavo established the threshold rule's additive guarantee for a single increase and asked for the best guarantee when the rate rises repeatedly. The question measures the extra cost of a fixed online rule against the cheapest schedule chosen with hindsight.",
+      "statement": "Fix a real reset price $K>0$ and an integer $P\\ge 3$. Consider all finite sessions with exactly $P$ runs whose rates increase strictly from one run to the next, allowing the first rate to be zero. What is the least coefficient $B_P$ for which the threshold schedule $r^{\\mathrm{thr}}$ always satisfies\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_{r^\\star}(S)\\le B_PK,\n$$\nwhere $r^\\star$ minimizes cost with hindsight?\n\nThe registered answer is $B_P=P$. For every $K>0$ and $P\\ge 3$, prove that every such session and every comparator schedule $r$ satisfy\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)\\le PK,\n$$\nand that for every real $\\eta>0$ there is a session with exactly $P$ runs of strictly increasing rates and a comparator schedule $r$ with\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)>(P-\\eta)K.\n$$\nSince the set of schedules on a fixed session is finite, these two clauses give the upper bound and sharpness against the hindsight optimum.",
+      "title": "Sharp additive loss of the threshold rule under repeated increases"
+    },
+    "zh": {
+      "contribution": "登记命题将段数定为候选最小系数。它要求对每个正实数重置价格和每个至少为三的段数，证明对任意比较调度的统一上界，并给出损失可任意逼近该界的会话。",
+      "credit": "Vasco Schiavo 在预印本第一版提出第五节 B 小节末尾的第二问。原文命题六处理恒定速率，引理十七比较跨一次上升的阈值周期，定理十八给出单次上升时的保证。",
+      "motivation": "Vasco Schiavo 给出单次速率上升时阈值规则的加性界，并追问多次上升时的最优保证。该问题衡量固定在线规则相对于事后最优调度多付的成本。",
+      "statement": "给定实数重置价格 $K>0$ 和整数 $P\\ge 3$。考虑恰有 $P$ 段、段速率依次严格上升的所有有限会话，允许第一段的速率为零。使阈值调度 $r^{\\mathrm{thr}}$ 对每个这类会话都满足\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_{r^\\star}(S)\\le B_PK\n$$\n的最小系数 $B_P$ 是多少？这里 $r^\\star$ 是事先知道整个会话时的成本最优调度。\n\n本题登记的答案为 $B_P=P$。证明对每个 $K>0$ 和 $P\\ge 3$，这类会话 $S$ 及其任意比较调度 $r$ 都满足\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)\\le PK,\n$$\n并且对每个实数 $\\eta>0$，存在恰有 $P$ 段、段速率依次严格上升的会话及其一个比较调度 $r$，使得\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)>(P-\\eta)K.\n$$\n固定会话的调度集合有限，因此这两个条件分别给出相对于最优调度的上界和最优性。",
+      "title": "阈值规则在速率连续上升时的最优加性损失"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-045501-6119-SharpAdditiveLossOfThresholdRuleUnderRepeatedIncreases",
+  "review_scope": {
+    "boundary_cases": "The first rate may be zero, runs can have a single increment, and the threshold resets at equality. The first threshold call costs zero and the final call is billed with the ordinary test and no subsequent charge.",
+    "correspondence": {
+      "conclusion": "The candidate least additive coefficient is the run count. The target requires both a uniform upper bound for every comparator and a strict witness above the coefficient reduced by each positive real tolerance.",
+      "correspondence": "The action list at each horizon is in bijection with the first Boolean and the equal-length list of later actions. The folds give the source costs on that horizon. Minimizing over the finite comparator set gives the same sharp bound as the two comparator clauses.",
+      "definitions": "Definitions Two through Five specify nonnegative schedule-independent increments, maximal constant runs, binary reset actions, full incoming-history cost, hindsight optimality and the fixed threshold policy.",
+      "hypotheses": "The price is an arbitrary positive real. The natural run count is at least three. Sessions have exactly that many maximal runs of nondecreasing real increments, with a strict increase at each run boundary.",
+      "reviewer": "site-review-TzlgKkuMpJVn2JNcYkKpyu76CGAE5naVUlOHgIK7fJI",
+      "scope": "Repeated increases means that every run boundary is an increase and that at least two boundaries occur. This is the second of four separate questions on page fifteen. The value equal to the run count is the candidate in the frozen registration.",
+      "source_statement": "Vasco Schiavo's first arXiv version, Section Five subsection B, page fifteen, asks for the sharp additive bound for the threshold rule under repeated increases, where Lemma Seventeen no longer directly applies."
+    },
+    "dependencies": "The target imports Mathlib for finite lists, real arithmetic and classical decisions. The Lean proposition defines both costs locally. The source analysis of constant rates and one increase supplies the mathematical context for the open question.",
+    "domains": "Increment lists are finite and nonempty, rates and prices are real, the run count is natural, and a comparator uses a Boolean action at each call on the same horizon.",
+    "nonvacuity": "For any allowed run count the list of successive integers beginning at zero has exactly that many runs. Every finite session admits the all-rent schedule and a minimum-cost schedule. The second conjunct additionally demands witnesses realizing arbitrarily close loss.",
+    "preparer": "site-publication-6d0c6a9c9b0dd3daf06f55c09f23da4528581129",
+    "reviewer": "site-review-TzlgKkuMpJVn2JNcYkKpyu76CGAE5naVUlOHgIK7fJI",
+    "source_sha256": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603",
+    "target_digest": "1ede4eb91852d8c7584a20c17f4a6c39e7087d24b179ec827b5c686635cc7cac"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Vasco Schiavo"
+    ],
+    "locator": "Second of the four open questions at the end of Section Five, subsection B, on page fifteen of the PDF. The threshold rule is defined in Definition Five on page four.",
+    "path": "README.md",
+    "prior_credit": "Vasco Schiavo posed the question. His Proposition Six identifies the optimal constant-rate reset period. Lemma Seventeen treats a threshold cycle crossing one increase, and Theorem Eighteen gives the upper bound for a session with a single increase. The registered value follows by extending the constant-rate comparison to cycles with several increases. / Vasco Schiavo 提出此问。命题六确定恒定速率下的最优重置周期。引理十七处理横跨一次上升的阈值周期，定理十八给出只有一次上升时的上界。本次登记的取值来自将恒定速率的比较推广到有多次上升的周期。",
+    "revision": "6d0c6a9c9b0dd3daf06f55c09f23da4528581129",
+    "sha256": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603"
+  },
+  "source_digest": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603",
+  "sources": {
+    "README.md": {
+      "sha256": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop := by\n  classical\n  exact\n    let thresholdCost := fun (K : ℝ) (xs : List ℝ) =>\n      let result := xs.foldl\n        (fun (state : ℝ × ℝ × ℝ) (increment : ℝ) =>\n          let rent := state.1 + increment\n          let test := state.2.1 + rent\n          let total := state.2.2 + rent\n          if K ≤ test then (0, 0, total + K) else (rent, test, total))\n        (0, 0, 0)\n      result.2.2\n    let comparatorCost := fun (K : ℝ) (xs : List ℝ) (first : Bool) (rs : List Bool) =>\n      let result := (xs.zip rs).foldl\n        (fun (state : ℝ × ℝ) (step : ℝ × Bool) =>\n          let rent := state.1 + step.1\n          let total := state.2 + rent\n          if step.2 then (0, total + K) else (rent, total))\n        (0, if first then K else 0)\n      result.2\n    let isSession := fun (P : ℕ) (xs : List ℝ) =>\n      let adjacent := xs.zip xs.tail\n      xs ≠ [] ∧\n        (∀ increment ∈ xs, 0 ≤ increment) ∧\n        (∀ pair ∈ adjacent, pair.1 ≤ pair.2) ∧\n        1 + (adjacent.filter (fun pair => decide (pair.1 < pair.2))).length = P\n    let loss := fun (K : ℝ) (xs : List ℝ) (first : Bool) (rs : List Bool) =>\n      thresholdCost K xs - comparatorCost K xs first rs\n    ∀ K : ℝ, 0 < K → ∀ P : ℕ, 3 ≤ P →\n      (∀ (xs : List ℝ) (first : Bool) (rs : List Bool),\n        isSession P xs → rs.length = xs.length →\n        loss K xs first rs ≤ (P : ℝ) * K) ∧\n      (∀ η : ℝ, 0 < η → ∃ (xs : List ℝ) (first : Bool) (rs : List Bool),\n        isSession P xs ∧ rs.length = xs.length ∧\n        ((P : ℝ) - η) * K < loss K xs first rs)\n",
+    "state": "preparing",
+    "target_digest": "1ede4eb91852d8c7584a20c17f4a6c39e7087d24b179ec827b5c686635cc7cac"
+  },
+  "target_id": "proposition"
+}

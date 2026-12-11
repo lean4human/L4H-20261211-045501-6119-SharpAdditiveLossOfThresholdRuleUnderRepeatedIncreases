@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "An initial zero rate, equality within a run, and runs of one increment are permitted. Three runs require at least three increments and four calls.",
+      "clause": "session-domain",
+      "conclusion": "The filter counts precisely the boundaries between runs, so adding one gives the exact prescribed run count.",
+      "definitions": "Zipping the list with its tail enumerates adjacent increments. A maximal constant run starts at the first entry and at every strict increase under weak monotonicity.",
+      "dependencies": "The definition uses list adjacency and classical decidability for strict comparison on real numbers.",
+      "hypotheses": "The list is nonempty, every entry is a nonnegative real, and every adjacent pair is weakly increasing.",
+      "nonvacuity": "For every permitted run count, the successive integers beginning at zero supply a finite list of singleton runs.",
+      "quantifiers": "The outer binder ranges over every natural run count of at least three, and each subsequent session variable ranges over finite real lists.",
+      "scope_and_credit": "Definition Two on page three supplies the run model. The second question on page fifteen supplies the repeated-increase restriction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The initial call has zero history and incurs a price exactly when its Boolean is true. The final call pays full rent and may reset at the given price.",
+      "clause": "comparator-cost",
+      "conclusion": "The fold computes the comparator cost from Definition Three as the sum of rents and all reset charges over the specified horizon.",
+      "definitions": "The fold pairs increment i with the action on call i plus one. It adds that increment to retained history, bills the entire incoming history, and clears the carry only for a reset.",
+      "dependencies": "The source history recurrence gives the fold invariant that its first component is history retained immediately after an action.",
+      "hypotheses": "The equal-length condition in both conclusion clauses ensures that the zip represents every increment and every later action exactly once.",
+      "nonvacuity": "On every admissible list the all-false schedule is available, and independent binary choices enumerate the full finite schedule space.",
+      "quantifiers": "The first Boolean ranges freely and the later list ranges over all Boolean lists of exactly the increment-list length.",
+      "scope_and_credit": "Definition Three on page four supplies costs for arbitrary schedules with hindsight, including the unrestricted comparator in the open question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality triggers a reset. The first call makes no reset, and the last fold step applies the ordinary test and includes its entire rent.",
+      "clause": "threshold-rule",
+      "conclusion": "At a test reaching the price the fold adds the price and clears both working state components. Below it the fold retains history and accumulates the current rent.",
+      "definitions": "The threshold fold stores retained history, accumulated rent from non-reset calls, and total cost. Adding the next visible increment gives the incoming history of the next call.",
+      "dependencies": "Mathlib provides real arithmetic and classical branching. Prefix order follows Definitions Four and Five, since the next increment is used only on the following call.",
+      "hypotheses": "The price is strictly positive and the first call has zero incoming history and zero accumulated rent.",
+      "nonvacuity": "Every finite list produces a threshold cost, including sequences with an initial run of zeros or a final call at which the test reaches the price.",
+      "quantifiers": "For each positive price a single deterministic rule processes all finite admissible sessions in prefix order.",
+      "scope_and_credit": "Definitions Four and Five on page four fix the ordinary threshold rule in Schiavo's second question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The inequality is weak, so equality would be allowed. The comparator may independently choose its first and last actions.",
+      "clause": "uniform-upper-bound",
+      "conclusion": "The first conjunct bounds that loss by the real coercion of the run count multiplied by the positive price.",
+      "definitions": "The loss subtracts the comparator's cost from the threshold rule's cost on the same increment list and price.",
+      "dependencies": "The threshold and comparator folds implement the model. Comparing to all comparators implies the bound for the finite cost minimizer.",
+      "hypotheses": "The session has exactly the indicated run count with increasing rates, and the compared action list has one entry per later call.",
+      "nonvacuity": "Admissible lists exist at each run count, and each has an all-rent comparator as well as at least one cost minimizer.",
+      "quantifiers": "For every positive real price and every natural run count at least three, the inequality is universal over sessions and all valid comparator schedules.",
+      "scope_and_credit": "The fixed policy and the increasing-run subclass come from Schiavo's open question. The run-count coefficient is the registered candidate.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The witness may change with tolerance, and losses may approach the bound arbitrarily closely even when no session attains it.",
+      "clause": "sharpness-witness",
+      "conclusion": "The Lean comparison places the reduced bound strictly below the loss, matching the mathematical greater-than sign in the manuscript.",
+      "definitions": "The witness uses the same loss and session definitions as the upper bound. The coefficient is reduced by the tolerance before multiplying by price.",
+      "dependencies": "Replacing the witness comparator by a cost minimizer can only increase the measured loss, because the threshold cost and session stay fixed.",
+      "hypotheses": "Witnesses must have exactly the indicated number of runs and a full valid comparator. The tolerance ranges over all positive reals.",
+      "nonvacuity": "A witness must have sufficiently large loss at each positive tolerance, in addition to meeting the separate session and comparator requirements.",
+      "quantifiers": "After fixing price and run count, the target quantifies over every positive real tolerance and then demands a session and comparator that may depend on it.",
+      "scope_and_credit": "The strict approximation implements the sharpness requested by Schiavo on page fifteen, in the style of his main theorem on page two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A finite minimum exists regardless of ties. Sharpness allows the worst loss across different sessions to be a supremum.",
+      "clause": "least-coefficient",
+      "conclusion": "The universal bound makes the run count admissible. Taking the tolerance to be the difference for any smaller candidate gives a strict violation of the smaller bound.",
+      "definitions": "A hindsight optimum minimizes total cost on the finite collection of binary schedules. Its loss equals the greatest loss over comparator schedules.",
+      "dependencies": "The equivalence uses finite attainment of the minimum and the fact that lowering comparator cost increases the difference.",
+      "hypotheses": "The price is positive, so every strictly smaller candidate coefficient has a positive difference from the registered coefficient.",
+      "nonvacuity": "The universal and existential clauses are evaluated over actual horizons with matching binary schedules for every allowed price and run count.",
+      "quantifiers": "The two conjuncts share the same outer price and run-count binders. The upper bound is universal and the lower comparison is witnessed at each positive tolerance.",
+      "scope_and_credit": "Definition Three gives finite hindsight minimization and Definition Four defines loss. Schiavo's second question asks for the optimal coefficient.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "b496987e6cc847bf08cab2b527842c3c0bf3fc0ec7c584e6778ac8570824beed",
+  "repository": "lean4human/L4H-20261211-045501-6119-SharpAdditiveLossOfThresholdRuleUnderRepeatedIncreases",
+  "reviewer_operation": "site-review-TzlgKkuMpJVn2JNcYkKpyu76CGAE5naVUlOHgIK7fJI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Schiavo's second open question on page fifteen is read with Definitions Two through Five on pages three and four. The clauses cover the entire increasing-run input class, every legal action, history and all call costs, the ordinary threshold test and both parts of the least-coefficient assertion. For each fixed positive price and each run count at least three the universal comparison covers a cost minimizer. In the sharpness comparison a minimizing schedule can replace any witness comparator, so the strict existential witnesses give sharpness for the same hindsight loss. The two clauses therefore express an exact proposed answer to the question. The source's constant-rate and single-increase results supply context for the registered candidate.",
+  "source_digest": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603",
+  "target_id": "proposition"
+}
