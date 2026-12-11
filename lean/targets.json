@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-045501-6119-SharpAdditiveLossOfThresholdRuleUnderRepeatedIncreases",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Fix a real reset price $K>0$ and an integer $P\\ge 3$. Consider all finite sessions with exactly $P$ runs whose rates increase strictly from one run to the next, allowing the first rate to be zero. What is the least coefficient $B_P$ for which the threshold schedule $r^{\\mathrm{thr}}$ always satisfies\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_{r^\\star}(S)\\le B_PK,\n$$\nwhere $r^\\star$ minimizes cost with hindsight?\n\nThe registered answer is $B_P=P$. For every $K>0$ and $P\\ge 3$, prove that every such session and every comparator schedule $r$ satisfy\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)\\le PK,\n$$\nand that for every real $\\eta>0$ there is a session with exactly $P$ runs of strictly increasing rates and a comparator schedule $r$ with\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)>(P-\\eta)K.\n$$\nSince the set of schedules on a fixed session is finite, these two clauses give the upper bound and sharpness against the hindsight optimum.",
+          "title": "Sharp additive loss of the threshold rule under repeated increases",
+          "value": "Determines the least additive loss guarantee for the fixed threshold rule at every number of consecutively increasing runs, with a uniform upper bound and matching sessions approaching it."
+        },
+        "zh": {
+          "statement": "给定实数重置价格 $K>0$ 和整数 $P\\ge 3$。考虑恰有 $P$ 段、段速率依次严格上升的所有有限会话，允许第一段的速率为零。使阈值调度 $r^{\\mathrm{thr}}$ 对每个这类会话都满足\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_{r^\\star}(S)\\le B_PK\n$$\n的最小系数 $B_P$ 是多少？这里 $r^\\star$ 是事先知道整个会话时的成本最优调度。\n\n本题登记的答案为 $B_P=P$。证明对每个 $K>0$ 和 $P\\ge 3$，这类会话 $S$ 及其任意比较调度 $r$ 都满足\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)\\le PK,\n$$\n并且对每个实数 $\\eta>0$，存在恰有 $P$ 段、段速率依次严格上升的会话及其一个比较调度 $r$，使得\n$$\nC_{r^{\\mathrm{thr}}}(S)-C_r(S)>(P-\\eta)K.\n$$\n固定会话的调度集合有限，因此这两个条件分别给出相对于最优调度的上界和最优性。",
+          "title": "阈值规则在速率连续上升时的最优加性损失",
+          "value": "对段速率依次上升的会话，按段数确定固定阈值规则的最优加性损失，并同时给出统一上界与逼近该界的会话。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Vasco Schiavo"
+        ],
+        "locator": "Second of the four open questions at the end of Section Five, subsection B, on page fifteen of the PDF. The threshold rule is defined in Definition Five on page four.",
+        "path": "README.md",
+        "prior_credit": "Vasco Schiavo posed the question. His Proposition Six identifies the optimal constant-rate reset period. Lemma Seventeen treats a threshold cycle crossing one increase, and Theorem Eighteen gives the upper bound for a session with a single increase. The registered value follows by extending the constant-rate comparison to cycles with several increases. / Vasco Schiavo 提出此问。命题六确定恒定速率下的最优重置周期。引理十七处理横跨一次上升的阈值周期，定理十八给出只有一次上升时的上界。本次登记的取值来自将恒定速率的比较推广到有多次上升的周期。",
+        "revision": "6d0c6a9c9b0dd3daf06f55c09f23da4528581129",
+        "sha256": "1b3c94ea5f23cd28c591a23aa4529613f141a08fcf8a8095ac44a19493279603"
+      },
+      "state": "preparing",
+      "target_digest": "1ede4eb91852d8c7584a20c17f4a6c39e7087d24b179ec827b5c686635cc7cac"
+    }
+  }
 }
